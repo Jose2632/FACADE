@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
-use Intervention\Image\Facades\Image;
+use Intervention\Image\Laravel\Facades\Image;
 
 class PerfilController extends Controller
 {
@@ -31,9 +31,9 @@ class PerfilController extends Controller
 
             $nombreImagen = Str::uuid() . "." . $imagen->extension();
 
-            $imagenServidor = Image::make($imagen);
+            $imagenServidor = Image::decode($imagen);
 
-            $imagenServidor->fit(1000, 1000);
+            $imagenServidor->cover(1000, 1000);
 
             $imagenPath = public_path('perfiles') . '/' . $nombreImagen;
 

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
-use Intervention\Image\Facades\Image;
+use Intervention\Image\Laravel\Facades\Image;
 
 class ImagenController extends Controller
 {
@@ -14,9 +14,9 @@ class ImagenController extends Controller
 
     $nombreImagen = Str::uuid() . "." . $imagen->extension();
 
-    $imagenServidor = Image::make($imagen);
+    $imagenServidor = Image::decode($imagen);
 
-    $imagenServidor->fit(1000, 1000);
+    $imagenServidor->cover(1000, 1000);
 
     $imagenPath = public_path('uploads') . '/' . $nombreImagen;
 

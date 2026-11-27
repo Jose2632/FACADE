@@ -17,6 +17,13 @@ trait CreatesApplication
 
         $app->make(Kernel::class)->bootstrap();
 
+        $database = $app['config']->get('database.connections.sqlite');
+        if ($app['config']->get('database.default') !== 'sqlite'
+            || ($database['database'] ?? null) !== ':memory:'
+            || ! in_array($database['url'] ?? null, [null, ''], true)) {
+            throw new \RuntimeException('Tests require an isolated in-memory SQLite database.');
+        }
+
         return $app;
     }
 }
