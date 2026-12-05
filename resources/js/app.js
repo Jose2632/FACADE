@@ -1,5 +1,4 @@
 import Dropzone from "dropzone";
-import "dropzone/dist/dropzone.css";
 
 const element = document.querySelector('#dropzone');
 
