@@ -7,30 +7,31 @@ use Livewire\Component;
 class LikePost extends Component
 {
     public $post;
+
     public $isLiked;
+
     public $likes;
 
-    public function mount($post) {
+    public function mount($post)
+    {
+        abort_if(auth()->guest(), 403);
+
         $this->isLiked = $post->checkLike(auth()->user());
-        $this->likes = $post->likes->count();
+        $this->likes = $post->likes()->count();
     }
 
-    public function like() 
+    public function like()
     {
+        abort_if(auth()->guest(), 403);
 
         if ($this->post->checkLike(auth()->user())) {
-
             $this->post->likes()->where('user_id', auth()->id())->delete();
-            $this->isLiked = false;
-            $this->likes--;
-            
         } else {
-
-            $this->post->likes()->create(['user_id' => auth()->user()->id]);
-             $this->isLiked = true;
-            $this->likes++;
+            $this->post->likes()->firstOrCreate(['user_id' => auth()->id()]);
         }
-        
+
+        $this->isLiked = $this->post->checkLike(auth()->user());
+        $this->likes = $this->post->likes()->count();
     }
 
     public function render()

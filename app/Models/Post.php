@@ -10,30 +10,28 @@ class Post extends Model
     use HasFactory;
 
     protected $fillable = [
-        'titulo', 
-        'descripcion', 
-        'imagen', 
+        'titulo',
+        'descripcion',
+        'imagen',
         'user_id'];
 
-        public function user() 
-        {
-            return $this->belongsTo(User::class)->select(['name', 'username']);
-        }
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 
-        public function comentarios() 
-        {
-           return $this->hasMany(Comentario::class);
-       }
+    public function comentarios()
+    {
+        return $this->hasMany(Comentario::class);
+    }
 
-       public function likes() 
-        {
-           return $this->hasMany(Like::class);
-       }
+    public function likes()
+    {
+        return $this->hasMany(Like::class);
+    }
 
-        public function checkLike(User $user) 
-        {
-           return $this->likes->contains('user_id', $user->id);
-       }
-
-      
+    public function checkLike(User $user): bool
+    {
+        return $this->likes()->where('user_id', $user->id)->exists();
+    }
 }

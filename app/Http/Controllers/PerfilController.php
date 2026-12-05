@@ -1,55 +1,56 @@
 <?php
 
 namespace App\Http\Controllers;
-use App\Models\User;
-use Illuminate\Support\Str;
+
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Intervention\Image\Laravel\Facades\Image;
 
 class PerfilController extends Controller
 {
-
-    public function __construct() 
-    {
-        $this->middleware('auth');
-    }
-    public function index() 
+    public function index()
     {
         return view('perfil.index');
     }
-    public function store(Request $request) 
-    {
 
-        $request->request->add(['username' => Str::slug($request->username)]);
-        $this->validate($request, [
-            'username' => ['required','unique:users,username,'.auth()->user()->id,'min:3','max:20', 'not_in:twitter,editar-perfil,facebook']
+    public function store(Request $request)
+    {
+        $request->merge(['username' => Str::slug((string) $request->input('username'))]);
+
+        $validated = $request->validate([
+            'username' => ['required', 'unique:users,username,'.auth()->id(), 'min:3', 'max:20', 'not_in:twitter,editar-perfil,facebook'],
+            'imagen' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
         ]);
-        
-        if ($request->imagen) {
-         
+
+        $usuario = $request->user();
+        $imagenAnterior = $usuario->imagen;
+
+        if ($request->hasFile('imagen')) {
             $imagen = $request->file('imagen');
 
-            $nombreImagen = Str::uuid() . "." . $imagen->extension();
+            $nombreImagen = Str::uuid().'.'.$imagen->extension();
 
             $imagenServidor = Image::decode($imagen);
 
             $imagenServidor->cover(1000, 1000);
 
-            $imagenPath = public_path('perfiles') . '/' . $nombreImagen;
+            $imagenServidor->save(public_path('perfiles').'/'.$nombreImagen);
 
-            $imagenServidor->save($imagenPath);
+            $usuario->imagen = $nombreImagen;
         }
 
-    //Guardar cambios
-
-        $usuario = User::find(auth()->user()->id);
-        $usuario->username = $request->username;
-        $usuario->imagen = $nombreImagen ?? auth()->user()->imagen ?? null;
+        $usuario->username = $validated['username'];
         $usuario->save();
 
-    //redireccionar
+        if (isset($nombreImagen) && $imagenAnterior && $imagenAnterior !== $nombreImagen) {
+            $imagenAnteriorPath = public_path('perfiles/'.$imagenAnterior);
+
+            if (File::exists($imagenAnteriorPath)) {
+                File::delete($imagenAnteriorPath);
+            }
+        }
 
         return redirect()->route('post.index', $usuario->username);
-
     }
 }

@@ -1,97 +1,74 @@
 <?php
 
 namespace App\Http\Controllers;
-use App\Models\User;
+
 use App\Models\Post;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 
-
 class PostController extends Controller
 {
-
-    public function __construct() 
+    public function __construct()
     {
         $this->middleware('auth')->except(['show', 'index']);
     }
 
-    public function index(User $user) 
+    public function index(User $user)
     {
-        $posts = Post::where('user_id', $user->id)->latest()->paginate(20);
+        $posts = $user->posts()->latest()->paginate(20);
 
         return view('dashboard', [
             'user' => $user,
-            'posts' => $posts
+            'posts' => $posts,
         ]);
     }
 
-    public function create() 
+    public function create()
     {
-       return view('posts.create');
-   }
+        return view('posts.create');
+    }
 
-   public function store(Request $request) 
-   {
-      $this->validate($request, [
-        'titulo' => 'required|max:255',
-        'descripcion' => 'required',
-        'imagen' => 'required'
-    ]);
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'titulo' => ['required', 'max:255'],
+            'descripcion' => ['required'],
+            'imagen' => ['required', 'string', 'regex:/^[0-9a-fA-F-]{36}\.(jpg|jpeg|png|gif|webp)$/'],
+        ]);
 
-     /* 
-      Post::create([
-        'titulo' => $request->titulo,
-        'descripcion' => $request->descripcion,
-        'imagen' => $request->imagen,
-        'user_id' => auth()->user()->id
-      ]);
-*/
-      //Otra forma
-/*
-      $post = new Post;
-      $post->titulo = $request->titulo;
-      $post->descripcion = $request->descripcion;
-      $post->imagen = $request->imagen;
-      $post->user_id = auth()->user()->id;
-      $post->save();
-*/
+        $request->user()->posts()->create([
+            'titulo' => $validated['titulo'],
+            'descripcion' => $validated['descripcion'],
+            'imagen' => $validated['imagen'],
+            'user_id' => $request->user()->id,
+        ]);
 
-      $request->user()->posts()->create([
-        'titulo' => $request->titulo,
-        'descripcion' => $request->descripcion,
-        'imagen' => $request->imagen,
-        'user_id' => auth()->user()->id
-    ]);
+        return redirect()->route('post.index', $request->user()->username);
+    }
 
+    public function show(User $user, Post $post)
+    {
+        $post = $user->posts()->whereKey($post->getKey())->firstOrFail();
 
-      return redirect()->route('post.index', auth()->user()->username);
-  }
+        return view('posts.show', [
+            'post' => $post,
+            'user' => $user,
+        ]);
+    }
 
-  public function show(User $user, Post $post) 
-  {
+    public function destroy(Post $post)
+    {
+        $this->authorize('delete', $post);
 
-    return view('posts.show',[
-        'post' => $post,
-        'user' => $user]
-    );
+        $imagenPath = public_path('uploads/'.$post->imagen);
 
-}
+        if (File::exists($imagenPath)) {
+            File::delete($imagenPath);
+        }
 
-public function destroy(Post $post) 
-{
+        $post->delete();
 
- $this->authorize('delete', $post);
-
- $post->delete();
-
-   //Eliminar la Imagen
- $imagen_path = public_path('uploads/' . $post->imagen);
-
- if (File::exists($imagen_path)) {
-     unlink($imagen_path);
- }
-
- return redirect()->route('post.index', auth()->user()->username);
-
-}
+        return redirect()->route('post.index', auth()->user()->username);
+    }
 }

@@ -14,7 +14,9 @@ yarn-error.log
 /.idea
 /.vscode
 .agents
-.github
+.github/*
+!.github/workflows/
+!.github/workflows/**
 AGENTS.md
 opencode.json
 boost.json

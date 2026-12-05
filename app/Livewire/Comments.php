@@ -2,31 +2,34 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
-use App\Models\Post;
 use App\Models\Comentario;
+use App\Models\Post;
+use Livewire\Component;
 
 class Comments extends Component
 {
-
     public $post;
+
     public $comentario;
+
     public $comentarios;
 
     public function mount(Post $post)
     {
         $this->post = $post;
-        $this->comentarios = $post->comentarios()->get()->reverse();
+        $this->comentarios = $post->comentarios()->with('user')->latest()->get();
     }
 
     public function store()
     {
+        abort_if(auth()->guest(), 403);
+
         $this->validate([
-            'comentario' => 'required',
+            'comentario' => ['required', 'string', 'max:255'],
         ]);
 
         Comentario::create([
-            'user_id' => auth()->user()->id,
+            'user_id' => auth()->id(),
             'post_id' => $this->post->id,
             'comentario' => $this->comentario,
         ]);
@@ -35,7 +38,7 @@ class Comments extends Component
 
         $this->comentario = '';
 
-        $this->comentarios = $this->post->comentarios()->get()->reverse();
+        $this->comentarios = $this->post->comentarios()->with('user')->latest()->get();
     }
 
     public function render()

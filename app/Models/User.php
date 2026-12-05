@@ -43,29 +43,32 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
     ];
 
-    public function posts() 
+    public function posts()
     {
         return $this->hasMany(Post::class);
     }
 
-     public function likes() 
+    public function likes()
     {
         return $this->hasMany(Like::class);
     }
 
-    //Almacena seguidores de un usuario
+    // Almacena seguidores de un usuario
 
-    public function followers() {
+    public function followers()
+    {
         return $this->belongsToMany(User::class, 'followers', 'user_id', 'follower_id');
     }
 
-    public function siguiendo(User $user) {
-        return $this->followers->contains($user->id);
+    public function siguiendo(User $user): bool
+    {
+        return $this->following()->whereKey($user->getKey())->exists();
     }
 
-    //Almacena los que seguimos
+    // Almacena los que seguimos
 
-    public function following(){
-         return $this->belongsToMany(User::class, 'followers', 'follower_id', 'user_id');
+    public function following()
+    {
+        return $this->belongsToMany(User::class, 'followers', 'follower_id', 'user_id');
     }
 }

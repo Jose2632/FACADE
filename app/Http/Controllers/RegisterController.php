@@ -1,51 +1,44 @@
 <?php
 
 namespace App\Http\Controllers;
+
 use App\Models\User;
-use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class RegisterController extends Controller
 {
-
-    public function index() 
+    public function index()
     {
         return view('/auth.register');
     }
+
     public function store(Request $request)
     {
-
-        $request->request->add(['username' => Str::slug($request->username)]);
-        //Validacion
-        $this->validate($request, [
-            'name' => 'required|max:30',
-            'username' => 'required|unique:users|min:3|max:20',
-            'email'=> 'required|unique:users|email|max:60',
-            'password'=> 'required|confirmed|min:8'
+        $request->merge([
+            'username' => Str::slug((string) $request->input('username')),
+            'email' => Str::lower(trim((string) $request->input('email'))),
         ]);
 
-        //Uso de Modelo
-        User::create([
-            'name' => $request->name,
-            'username' => Str::slug($request->username),
-            'email' => $request->email,
-            'password' => Hash::make( $request->password )
+        $validated = $request->validate([
+            'name' => ['required', 'max:30'],
+            'username' => ['required', 'unique:users', 'min:3', 'max:20'],
+            'email' => ['required', 'unique:users', 'email', 'max:60'],
+            'password' => ['required', 'confirmed', 'min:8'],
         ]);
 
-        //Forma de autenticar/validar Usuario
-        /*
-        auth()->attempt([
-            'email' => $request->email,
-            'password' => $request->password
+        $user = User::create([
+            'name' => $validated['name'],
+            'username' => $validated['username'],
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
         ]);
-        */
-        
-        //Otra Forma de autenticacion/validacion de usuario
-        auth()->attempt($request->only('email', 'password'));
 
-        //Redireccionar
-        return redirect()->route('post.index', auth()->user()->username);
+        auth()->login($user);
+
+        $request->session()->regenerate();
+
+        return redirect()->route('post.index', $user->username);
     }
-
 }

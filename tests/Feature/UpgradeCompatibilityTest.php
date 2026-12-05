@@ -67,7 +67,7 @@ class UpgradeCompatibilityTest extends TestCase
         $this->post('/posts', [
             'titulo' => 'Test post',
             'descripcion' => 'Test description',
-            'imagen' => 'example.jpg',
+            'imagen' => Str::uuid().'.jpg',
         ])->assertRedirect(route('post.index', $user->username));
 
         $post = $user->posts()->firstOrFail();

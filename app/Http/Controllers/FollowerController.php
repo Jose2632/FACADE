@@ -1,21 +1,26 @@
 <?php
 
 namespace App\Http\Controllers;
+
 use App\Models\User;
 use Illuminate\Http\Request;
 
 class FollowerController extends Controller
 {
-    public function store(User $user) 
+    public function store(Request $request, User $user)
     {
-        $user->followers()->attach(auth()->user()->id);
+        if ($request->user()->is($user)) {
+            return back()->with('mensaje', 'No puedes seguirte a ti mismo');
+        }
+
+        $user->followers()->syncWithoutDetaching([$request->user()->id]);
 
         return back();
     }
 
-    public function destroy(User $user) 
+    public function destroy(Request $request, User $user)
     {
-        $user->followers()->detach(auth()->user()->id);
+        $user->followers()->detach($request->user()->id);
 
         return back();
     }
