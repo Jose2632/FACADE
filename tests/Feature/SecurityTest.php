@@ -58,6 +58,16 @@ class SecurityTest extends TestCase
         ])->assertSessionHasErrors('imagen');
     }
 
+    public function test_profile_rejects_an_avatar_larger_than_five_megabytes(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post(route('perfil.store'), [
+            'username' => $user->username,
+            'imagen' => UploadedFile::fake()->image('big-avatar.jpg')->size(6000),
+        ])->assertSessionHasErrors('imagen');
+    }
+
     public function test_posts_reject_an_image_name_that_was_not_uploaded_by_the_app(): void
     {
         $user = User::factory()->create();
