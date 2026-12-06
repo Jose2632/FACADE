@@ -27,6 +27,6 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->route('post.index', auth()->user()->username);
+        return redirect()->intended(route('post.index', auth()->user()->username));
     }
 }

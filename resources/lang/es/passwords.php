@@ -13,10 +13,11 @@ return [
     |
     */
 
-    'password' => 'Las contraseñas deben contener al menos 6 caracters y coincidir.',
-    'reset' => 'Su contraseña ha sido cambiada.',
-    'sent' => 'Le hemos enviado un correo de cambio de contraseña!',
+    'password' => 'Las contraseñas deben contener al menos 8 caracteres y coincidir.',
+    'reset' => 'Tu contraseña ha sido cambiada. Inicia sesión de nuevo.',
+    'sent' => 'Si el correo está registrado, te enviamos un enlace para cambiar tu contraseña.',
+    'throttle' => 'Demasiados intentos. Inténtalo de nuevo en :seconds segundos.',
     'token' => 'El código de cambio de contraseña es inválido.',
-    'user' => "No podemos encontrar un usuario con ese nombre.",
+    'user' => 'No podemos encontrar un usuario con ese correo.',
 
 ];

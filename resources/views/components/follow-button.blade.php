@@ -1,7 +1,7 @@
 @props(['user', 'followingIds' => null])
 
 @auth
-    @if ($user->id !== auth()->id())
+    @if ($user->id !== auth()->id() && auth()->user()->hasVerifiedEmail())
         @php
             $isFollowing = $followingIds !== null
                 ? in_array($user->id, $followingIds)

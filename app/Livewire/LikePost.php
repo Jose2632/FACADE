@@ -25,6 +25,7 @@ class LikePost extends Component
     public function like()
     {
         abort_if(auth()->guest(), 403);
+        abort_unless(auth()->user()->hasVerifiedEmail(), 403);
 
         if ($this->post->checkLike(auth()->user())) {
             $this->post->likes()->where('user_id', auth()->id())->delete();

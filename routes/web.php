@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\ComentarioController;
+use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\ExploreController;
 use App\Http\Controllers\FollowerController;
 use App\Http\Controllers\HomeController;
@@ -9,6 +11,7 @@ use App\Http\Controllers\LikeController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\LogoutController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\RegisterController;
@@ -44,17 +47,35 @@ Route::get('/login', [LoginController::class, 'index'])->name('login');
 Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:login');
 Route::post('/logout', [LogoutController::class, 'store'])->middleware('auth')->name('logout');
 
+// Recuperar contraseña
+Route::middleware('guest')->group(function () {
+    Route::get('/recuperar-password', [PasswordResetController::class, 'requestForm'])->name('password.request');
+    Route::post('/recuperar-password', [PasswordResetController::class, 'sendLink'])
+        ->middleware('throttle:password-reset')
+        ->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'resetForm'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])
+        ->middleware('throttle:password-reset')
+        ->name('password.store');
+});
+
 // Rutas Perfil del Usuario Actual
 Route::middleware('auth')->group(function () {
+    // Cuenta y seguridad
+    Route::get('/cuenta', [AccountController::class, 'index'])->name('account.index');
+    Route::put('/cuenta/password', [AccountController::class, 'updatePassword'])->name('account.password.update');
+
+    // Verificación de correo
+    Route::get('/email/verify', [EmailVerificationController::class, 'notice'])->name('verification.notice');
+    Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+        ->middleware(['signed', 'throttle:6,1'])
+        ->name('verification.verify');
+    Route::post('/email/verification-notification', [EmailVerificationController::class, 'send'])
+        ->middleware('throttle:verification')
+        ->name('verification.send');
+
     Route::get('/editar-perfil', [PerfilController::class, 'index'])->name('perfil.index');
     Route::post('/editar-perfil', [PerfilController::class, 'store'])->name('perfil.store');
-
-    // Rutas para los Post del Usuario
-    Route::get('/posts/create', [PostController::class, 'create'])->name('posts.create');
-    Route::post('/posts', [PostController::class, 'store'])->name('post.store');
-    Route::get('/posts/{post}/edit', [PostController::class, 'edit'])->name('posts.edit');
-    Route::put('/posts/{post}', [PostController::class, 'update'])->name('posts.update');
-    Route::delete('/posts/{post}', [PostController::class, 'destroy'])->name('post.destroy');
 
     // Publicaciones guardadas
     Route::get('/guardados', SavedPostController::class)->name('saved.index');
@@ -64,21 +85,31 @@ Route::middleware('auth')->group(function () {
     Route::post('/notificaciones/leer-todas', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::get('/notificaciones/{notification}', [NotificationController::class, 'read'])->name('notifications.read');
 
-    // Rutas para seccion de Seguidores
-    Route::post('/{user:username}/follow', [FollowerController::class, 'store'])->name('users.follow');
-    Route::delete('/{user:username}/unfollow', [FollowerController::class, 'destroy'])->name('users.unfollow');
+    // Acciones que requieren un correo verificado
+    Route::middleware('verified')->group(function () {
+        // Rutas para los Post del Usuario
+        Route::get('/posts/create', [PostController::class, 'create'])->name('posts.create');
+        Route::post('/posts', [PostController::class, 'store'])->name('post.store');
+        Route::get('/posts/{post}/edit', [PostController::class, 'edit'])->name('posts.edit');
+        Route::put('/posts/{post}', [PostController::class, 'update'])->name('posts.update');
+        Route::delete('/posts/{post}', [PostController::class, 'destroy'])->name('post.destroy');
 
-    // Rutas para seccion de comentarios en los post
-    Route::post('/{user:username}/posts/{post}', [ComentarioController::class, 'store'])->name('comentario.store');
+        // Rutas para seccion de Seguidores
+        Route::post('/{user:username}/follow', [FollowerController::class, 'store'])->name('users.follow');
+        Route::delete('/{user:username}/unfollow', [FollowerController::class, 'destroy'])->name('users.unfollow');
 
-    // Rutas para Like a fotos
-    Route::post('/posts/{post}/likes', [LikeController::class, 'store'])->name('posts.likes.store');
-    Route::delete('/posts/{post}/likes', [LikeController::class, 'destroy'])->name('posts.likes.destroy');
+        // Rutas para seccion de comentarios en los post
+        Route::post('/{user:username}/posts/{post}', [ComentarioController::class, 'store'])->name('comentario.store');
 
-    // Rutas para seccion de imagenes
-    Route::post('/imagenes', [ImagenController::class, 'store'])
-        ->middleware('throttle:uploads')
-        ->name('imagenes.store');
+        // Rutas para Like a fotos
+        Route::post('/posts/{post}/likes', [LikeController::class, 'store'])->name('posts.likes.store');
+        Route::delete('/posts/{post}/likes', [LikeController::class, 'destroy'])->name('posts.likes.destroy');
+
+        // Rutas para seccion de imagenes
+        Route::post('/imagenes', [ImagenController::class, 'store'])
+            ->middleware('throttle:uploads')
+            ->name('imagenes.store');
+    });
 });
 
 // Rutas publicas del perfil, sus listas y sus posts

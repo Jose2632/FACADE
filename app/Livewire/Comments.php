@@ -25,6 +25,7 @@ class Comments extends Component
     public function store()
     {
         abort_if(auth()->guest(), 403);
+        abort_unless(auth()->user()->hasVerifiedEmail(), 403);
 
         $this->validate([
             'comentario' => ['required', 'string', 'max:255'],

@@ -144,6 +144,9 @@
                             <flux:menu.item href="{{ route('perfil.index') }}" icon="pencil-square">
                                 Editar perfil
                             </flux:menu.item>
+                            <flux:menu.item href="{{ route('account.index') }}" icon="shield-check">
+                                Cuenta y seguridad
+                            </flux:menu.item>
 
                             <flux:menu.separator />
 
@@ -169,6 +172,25 @@
             </nav>
         </div>
     </header>
+
+    @auth
+        @if (! auth()->user()->hasVerifiedEmail() && ! request()->routeIs('verification.notice', 'account.index'))
+            <div class="border-b border-amber-200 bg-amber-50 dark:border-amber-700/50 dark:bg-amber-900/20">
+                <div class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-2 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+                    <span class="text-amber-800 dark:text-amber-200">
+                        Verifica tu correo para poder publicar, comentar, dar like y seguir a otras personas.
+                    </span>
+
+                    <form method="POST" action="{{ route('verification.send') }}">
+                        @csrf
+                        <flux:button type="submit" size="sm" variant="primary">
+                            Reenviar correo
+                        </flux:button>
+                    </form>
+                </div>
+            </div>
+        @endif
+    @endauth
 
     <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
         <x-flash />

@@ -21,6 +21,7 @@ class SavePost extends Component
     public function toggle()
     {
         abort_if(auth()->guest(), 403);
+        abort_unless(auth()->user()->hasVerifiedEmail(), 403);
 
         $this->post->savedBy()->toggle(auth()->id());
 

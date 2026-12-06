@@ -30,6 +30,10 @@
 
             <flux:checkbox name="remember" label="Mantener mi sesión abierta" />
 
+            <div class="text-right">
+                <flux:link href="{{ route('password.request') }}">¿Olvidaste tu contraseña?</flux:link>
+            </div>
+
             <flux:button type="submit" variant="primary" class="w-full">
                 Iniciar Sesión
             </flux:button>

@@ -5,28 +5,37 @@
         </flux:heading>
 
         @auth
-            @if (session('mensaje'))
-                <flux:callout variant="success" icon="check-circle" text="{{ session('mensaje') }}" class="mb-4" />
+            @if (auth()->user()->hasVerifiedEmail())
+                @if (session('mensaje'))
+                    <flux:callout variant="success" icon="check-circle" text="{{ session('mensaje') }}" class="mb-4" />
+                @endif
+
+                <form wire:submit="store" class="space-y-4">
+                    <flux:field>
+                        <flux:label>Añade un Comentario</flux:label>
+                        <flux:textarea wire:model="comentario" id="comentario" placeholder="Agrega un Comentario" />
+                        <flux:error name="comentario" />
+                    </flux:field>
+
+                    <flux:button
+                        type="submit"
+                        variant="primary"
+                        class="w-full"
+                        wire:loading.attr="disabled"
+                        wire:target="store"
+                    >
+                        <span wire:loading.remove wire:target="store">Comentar</span>
+                        <span wire:loading wire:target="store">Enviando...</span>
+                    </flux:button>
+                </form>
+            @else
+                <flux:callout variant="warning" icon="envelope">
+                    <flux:callout.text>
+                        Verifica tu correo para comentar.
+                        <flux:link href="{{ route('verification.notice') }}">Verificar ahora</flux:link>
+                    </flux:callout.text>
+                </flux:callout>
             @endif
-
-            <form wire:submit="store" class="space-y-4">
-                <flux:field>
-                    <flux:label>Añade un Comentario</flux:label>
-                    <flux:textarea wire:model="comentario" id="comentario" placeholder="Agrega un Comentario" />
-                    <flux:error name="comentario" />
-                </flux:field>
-
-                <flux:button
-                    type="submit"
-                    variant="primary"
-                    class="w-full"
-                    wire:loading.attr="disabled"
-                    wire:target="store"
-                >
-                    <span wire:loading.remove wire:target="store">Comentar</span>
-                    <span wire:loading wire:target="store">Enviando...</span>
-                </flux:button>
-            </form>
         @endauth
     </flux:card>
 

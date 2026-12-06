@@ -23,8 +23,14 @@
 
         <div class="flex flex-wrap items-center gap-2">
             @auth
-                <livewire:like-post :post="$post" />
-                <livewire:save-post :post="$post" />
+                @if (auth()->user()->hasVerifiedEmail())
+                    <livewire:like-post :post="$post" />
+                    <livewire:save-post :post="$post" />
+                @else
+                    <flux:text size="sm" class="text-zinc-500">
+                        Verifica tu correo para dar like o guardar esta publicación.
+                    </flux:text>
+                @endif
             @endauth
 
             <x-share-post :post="$post" />
