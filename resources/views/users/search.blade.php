@@ -33,7 +33,7 @@
             {{ $users->total() }} {{ \Illuminate\Support\Str::plural('resultado', $users->total()) }} para "{{ $query }}"
         </flux:text>
 
-        <x-user-list :users="$users" :empty-message="'No se encontraron usuarios para «' . $query . '».'" />
+        <x-user-list :users="$users" :following-ids="$followingIds" :empty-message="'No se encontraron usuarios para «' . $query . '».'" />
     @endif
 </div>
 @endsection

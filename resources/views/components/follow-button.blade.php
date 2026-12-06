@@ -1,8 +1,14 @@
-@props(['user'])
+@props(['user', 'followingIds' => null])
 
 @auth
     @if ($user->id !== auth()->id())
-        @if (! auth()->user()->siguiendo($user))
+        @php
+            $isFollowing = $followingIds !== null
+                ? in_array($user->id, $followingIds)
+                : auth()->user()->siguiendo($user);
+        @endphp
+
+        @if (! $isFollowing)
             <form action="{{ route('users.follow', $user) }}" method="POST">
                 @csrf
                 <flux:button type="submit" variant="primary" size="sm">

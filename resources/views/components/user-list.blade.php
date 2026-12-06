@@ -1,4 +1,4 @@
-@props(['users', 'emptyMessage' => 'No se encontraron usuarios.'])
+@props(['users', 'emptyMessage' => 'No se encontraron usuarios.', 'followingIds' => null])
 
 @forelse ($users as $listedUser)
     <flux:card class="flex items-center justify-between gap-4 p-4">
@@ -23,7 +23,7 @@
             </div>
         </div>
 
-        <x-follow-button :user="$listedUser" />
+        <x-follow-button :user="$listedUser" :following-ids="$followingIds" />
     </flux:card>
 @empty
     <flux:callout icon="users" class="mx-auto max-w-xl">

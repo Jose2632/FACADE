@@ -34,18 +34,18 @@
         <div class="flex flex-wrap items-center justify-center gap-3">
             <a href="{{ route('users.followers', $user) }}" class="inline-flex">
                 <flux:badge color="zinc" size="lg" class="gap-1">
-                    <span class="font-semibold">{{ $user->followers->count() }}</span>
-                    <span class="font-normal">@choice('Seguidor|Seguidores', $user->followers->count())</span>
+                    <span class="font-semibold">{{ $user->followers_count }}</span>
+                    <span class="font-normal">@choice('Seguidor|Seguidores', $user->followers_count)</span>
                 </flux:badge>
             </a>
             <a href="{{ route('users.following', $user) }}" class="inline-flex">
                 <flux:badge color="zinc" size="lg" class="gap-1">
-                    <span class="font-semibold">{{ $user->following->count() }}</span>
+                    <span class="font-semibold">{{ $user->following_count }}</span>
                     <span class="font-normal">Siguiendo</span>
                 </flux:badge>
             </a>
             <flux:badge color="zinc" size="lg" class="gap-1">
-                <span class="font-semibold">{{ $user->posts->count() }}</span>
+                <span class="font-semibold">{{ $user->posts_count }}</span>
                 <span class="font-normal">Posts</span>
             </flux:badge>
         </div>

@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ImageService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
-use Intervention\Image\Laravel\Facades\Image;
 
 class PerfilController extends Controller
 {
@@ -14,7 +13,7 @@ class PerfilController extends Controller
         return view('perfil.index');
     }
 
-    public function store(Request $request)
+    public function store(Request $request, ImageService $images)
     {
         $request->merge(['username' => Str::slug((string) $request->input('username'))]);
 
@@ -31,11 +30,7 @@ class PerfilController extends Controller
 
             $nombreImagen = Str::uuid().'.'.$imagen->extension();
 
-            $imagenServidor = Image::decode($imagen);
-
-            $imagenServidor->cover(1000, 1000);
-
-            $imagenServidor->save(public_path('perfiles').'/'.$nombreImagen);
+            $images->storeAvatar($imagen, $nombreImagen);
 
             $usuario->imagen = $nombreImagen;
         }
@@ -44,11 +39,7 @@ class PerfilController extends Controller
         $usuario->save();
 
         if (isset($nombreImagen) && $imagenAnterior && $imagenAnterior !== $nombreImagen) {
-            $imagenAnteriorPath = public_path('perfiles/'.$imagenAnterior);
-
-            if (File::exists($imagenAnteriorPath)) {
-                File::delete($imagenAnteriorPath);
-            }
+            $images->deleteAvatar($imagenAnterior);
         }
 
         return redirect()->route('post.index', $usuario->username);

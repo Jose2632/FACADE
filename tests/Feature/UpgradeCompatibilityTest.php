@@ -150,6 +150,6 @@ class UpgradeCompatibilityTest extends TestCase
 
         $profileImage = $this->temporaryPublicPath.DIRECTORY_SEPARATOR.'perfiles'.DIRECTORY_SEPARATOR.$user->fresh()->imagen;
         $this->assertFileExists($profileImage);
-        $this->assertSame([1000, 1000], array_slice(getimagesize($profileImage), 0, 2));
+        $this->assertSame([400, 400], array_slice(getimagesize($profileImage), 0, 2));
     }
 }

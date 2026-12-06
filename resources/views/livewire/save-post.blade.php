@@ -1,6 +1,9 @@
 <div>
     <flux:button
         wire:click="toggle"
+        wire:loading.attr="disabled"
+        wire:loading.class="opacity-50"
+        wire:target="toggle"
         variant="ghost"
         size="sm"
         icon="bookmark"

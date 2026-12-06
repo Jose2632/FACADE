@@ -15,6 +15,7 @@ class UserController extends Controller
             'user' => $user,
             'users' => $users,
             'title' => 'Seguidores',
+            'followingIds' => $this->followingIds(),
         ]);
     }
 
@@ -26,6 +27,7 @@ class UserController extends Controller
             'user' => $user,
             'users' => $users,
             'title' => 'Siguiendo',
+            'followingIds' => $this->followingIds(),
         ]);
     }
 
@@ -47,6 +49,17 @@ class UserController extends Controller
         return view('users.search', [
             'users' => $users,
             'query' => $query,
+            'followingIds' => $this->followingIds(),
         ]);
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    private function followingIds(): array
+    {
+        return auth()->check()
+            ? auth()->user()->following()->pluck('users.id')->all()
+            : [];
     }
 }

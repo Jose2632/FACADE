@@ -1,0 +1,16 @@
+# Bloquea la ejecución de scripts en el directorio de miniaturas subidas.
+<IfModule mod_authz_core.c>
+    <FilesMatch "\.(php|phtml|phar|php[0-9]|cgi|pl|py|sh|shtml)$">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+
+<IfModule !mod_authz_core.c>
+    <FilesMatch "\.(php|phtml|phar|php[0-9]|cgi|pl|py|sh|shtml)$">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+</IfModule>
+
+Options -ExecCGI -Indexes
+AddType text/plain .php .phtml .phar .cgi .pl .py .sh

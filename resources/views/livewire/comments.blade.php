@@ -16,8 +16,15 @@
                     <flux:error name="comentario" />
                 </flux:field>
 
-                <flux:button type="submit" variant="primary" class="w-full">
-                    Comentar
+                <flux:button
+                    type="submit"
+                    variant="primary"
+                    class="w-full"
+                    wire:loading.attr="disabled"
+                    wire:target="store"
+                >
+                    <span wire:loading.remove wire:target="store">Comentar</span>
+                    <span wire:loading wire:target="store">Enviando...</span>
                 </flux:button>
             </form>
         @endauth
@@ -44,6 +51,9 @@
                             <flux:button
                                 wire:click="delete({{ $comentario->id }})"
                                 wire:confirm="¿Eliminar este comentario?"
+                                wire:loading.attr="disabled"
+                                wire:loading.class="opacity-50"
+                                wire:target="delete"
                                 variant="ghost"
                                 size="sm"
                                 icon="trash"

@@ -28,9 +28,16 @@ class CleanOrphanUploads extends Command
      */
     public function handle(): int
     {
+        $postImages = Post::query()->whereNotNull('imagen')->pluck('imagen')->all();
+
         $deleted = $this->cleanDirectory(
             public_path('uploads'),
-            Post::query()->whereNotNull('imagen')->pluck('imagen')->all(),
+            $postImages,
+        );
+
+        $deleted += $this->cleanDirectory(
+            public_path('uploads/thumbs'),
+            $postImages,
         );
 
         $deleted += $this->cleanDirectory(

@@ -1,6 +1,9 @@
 <div class="flex items-center gap-2">
     <flux:button
         wire:click="like"
+        wire:loading.attr="disabled"
+        wire:loading.class="opacity-50"
+        wire:target="like"
         variant="ghost"
         square
         icon="heart"

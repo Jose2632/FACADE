@@ -11,6 +11,6 @@
         </flux:link>
     </div>
 
-    <x-user-list :users="$users" empty-message="Sin usuarios todavía" />
+    <x-user-list :users="$users" :following-ids="$followingIds" empty-message="Sin usuarios todavía" />
 </div>
 @endsection

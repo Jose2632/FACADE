@@ -171,6 +171,8 @@
     </header>
 
     <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
+        <x-flash />
+
         <flux:heading size="xl" level="1" class="mb-10 text-center">
             @yield('titulo')
         </flux:heading>

@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ImageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
-use Intervention\Image\Laravel\Facades\Image;
 
 class ImagenController extends Controller
 {
-    public function store(Request $request)
+    public function store(Request $request, ImageService $images)
     {
         $request->validate([
             'file' => ['required', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
@@ -18,13 +18,7 @@ class ImagenController extends Controller
 
         $nombreImagen = Str::uuid().'.'.$imagen->extension();
 
-        $imagenServidor = Image::decode($imagen);
-
-        $imagenServidor->cover(1000, 1000);
-
-        $imagenPath = public_path('uploads').'/'.$nombreImagen;
-
-        $imagenServidor->save($imagenPath);
+        $images->storePostImage($imagen, $nombreImagen);
 
         return response()->json(['imagen' => $nombreImagen]);
     }

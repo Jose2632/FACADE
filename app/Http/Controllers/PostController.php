@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Post;
 use App\Models\User;
+use App\Services\ImageService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\File;
 
 class PostController extends Controller
 {
@@ -16,7 +16,9 @@ class PostController extends Controller
 
     public function index(User $user)
     {
-        $posts = $user->posts()->latest()->paginate(20);
+        $user->loadCount(['followers', 'following', 'posts']);
+
+        $posts = $user->posts()->with('user')->latest()->paginate(20);
 
         return view('dashboard', [
             'user' => $user,
@@ -68,7 +70,7 @@ class PostController extends Controller
         ]);
     }
 
-    public function update(Request $request, Post $post)
+    public function update(Request $request, Post $post, ImageService $images)
     {
         $this->authorize('update', $post);
 
@@ -87,25 +89,17 @@ class PostController extends Controller
         ]);
 
         if (! empty($validated['imagen']) && $validated['imagen'] !== $imagenAnterior) {
-            $imagenAnteriorPath = public_path('uploads/'.$imagenAnterior);
-
-            if (File::exists($imagenAnteriorPath)) {
-                File::delete($imagenAnteriorPath);
-            }
+            $images->deletePostImage($imagenAnterior);
         }
 
         return redirect()->route('posts.show', [$post->user->username, $post]);
     }
 
-    public function destroy(Post $post)
+    public function destroy(Post $post, ImageService $images)
     {
         $this->authorize('delete', $post);
 
-        $imagenPath = public_path('uploads/'.$post->imagen);
-
-        if (File::exists($imagenPath)) {
-            File::delete($imagenPath);
-        }
+        $images->deletePostImage($post->imagen);
 
         $post->delete();
 

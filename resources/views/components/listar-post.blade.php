@@ -8,8 +8,12 @@
                 >
                     <img
                         class="aspect-square w-full object-cover transition duration-200 group-hover:opacity-90"
-                        src="{{ asset('uploads/' . $post->imagen) }}"
+                        src="{{ $post->thumbnail_url }}"
                         alt="Imagen del Post {{ $post->titulo }}"
+                        width="600"
+                        height="600"
+                        loading="lazy"
+                        decoding="async"
                     >
 
                     @if (isset($post->likes_count))

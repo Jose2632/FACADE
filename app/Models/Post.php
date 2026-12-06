@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\File;
 
 class Post extends Model
 {
@@ -43,5 +44,12 @@ class Post extends Model
     public function isSavedBy(User $user): bool
     {
         return $this->savedBy()->whereKey($user->getKey())->exists();
+    }
+
+    public function getThumbnailUrlAttribute(): string
+    {
+        $thumbnail = 'uploads/thumbs/'.$this->imagen;
+
+        return asset(File::exists(public_path($thumbnail)) ? $thumbnail : 'uploads/'.$this->imagen);
     }
 }
