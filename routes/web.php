@@ -13,6 +13,7 @@ use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\SavedPostController;
+use App\Http\Controllers\TrendingController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +28,12 @@ Route::get('/', HomeController::class)->name('home');
 
 // Explorar
 Route::get('/explorar', ExploreController::class)->name('explore');
+
+// Tendencias
+Route::get('/tendencias', TrendingController::class)->name('trending');
+
+// Buscador de usuarios
+Route::get('/buscar', [UserController::class, 'search'])->name('users.search');
 
 // Registro de Usuarios
 Route::get('/register', [RegisterController::class, 'index'])->name('register');

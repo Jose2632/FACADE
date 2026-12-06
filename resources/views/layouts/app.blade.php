@@ -6,6 +6,31 @@
     <link rel="icon" type="image/png/ico" href="{{ asset('img/FACAD_icon.ico') }}" />
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Facade - @yield('titulo')</title>
+
+    @php
+        $defaultDescription = 'Facade: comparte y descubre fotografías de la comunidad.';
+        $pageTitle = trim($__env->yieldContent('titulo'));
+        $shareTitle = trim($__env->yieldContent('og_title')) ?: ($pageTitle !== '' ? 'Facade - '.$pageTitle : 'Facade');
+        $shareDescription = trim($__env->yieldContent('descripcion')) ?: $defaultDescription;
+        $shareImage = trim($__env->yieldContent('og_image')) ?: asset('img/facade_logo.png');
+        $shareType = trim($__env->yieldContent('og_type')) ?: 'website';
+        $shareUrl = trim($__env->yieldContent('canonical')) ?: url()->current();
+    @endphp
+
+    <meta name="description" content="{{ $shareDescription }}">
+    <link rel="canonical" href="{{ $shareUrl }}">
+    <meta property="og:site_name" content="Facade">
+    <meta property="og:type" content="{{ $shareType }}">
+    <meta property="og:title" content="{{ $shareTitle }}">
+    <meta property="og:description" content="{{ $shareDescription }}">
+    <meta property="og:url" content="{{ $shareUrl }}">
+    <meta property="og:image" content="{{ $shareImage }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $shareTitle }}">
+    <meta name="twitter:description" content="{{ $shareDescription }}">
+    <meta name="twitter:image" content="{{ $shareImage }}">
+    @stack('meta')
+
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=inter:400,500,600&display=swap" rel="stylesheet" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -27,9 +52,33 @@
             </a>
 
             <nav class="flex items-center gap-2">
-                <flux:button href="{{ route('explore') }}" variant="ghost" size="sm" icon="magnifying-glass">
-                    <span class="max-sm:hidden">Explorar</span>
+                <div class="hidden w-56 md:block">
+                    <flux:input
+                        name="q"
+                        :value="request('q')"
+                        icon="magnifying-glass"
+                        placeholder="Buscar usuarios"
+                        size="sm"
+                    />
+                </div>
+
+                <flux:button href="{{ route('explore') }}" variant="ghost" size="sm" icon="globe-alt">
+                    <span class="max-lg:hidden">Explorar</span>
                 </flux:button>
+
+                <flux:button href="{{ route('trending') }}" variant="ghost" size="sm" icon="fire">
+                    <span class="max-lg:hidden">Tendencias</span>
+                </flux:button>
+
+                <flux:button
+                    href="{{ route('users.search') }}"
+                    variant="ghost"
+                    size="sm"
+                    icon="magnifying-glass"
+                    square
+                    class="md:hidden"
+                    aria-label="Buscar usuarios"
+                />
 
                 @auth
                     @php
@@ -85,6 +134,12 @@
                             </flux:menu.item>
                             <flux:menu.item href="{{ route('notifications.index') }}" icon="bell">
                                 Notificaciones
+                            </flux:menu.item>
+                            <flux:menu.item href="{{ route('users.search') }}" icon="magnifying-glass">
+                                Buscar usuarios
+                            </flux:menu.item>
+                            <flux:menu.item href="{{ route('trending') }}" icon="fire">
+                                Tendencias
                             </flux:menu.item>
                             <flux:menu.item href="{{ route('perfil.index') }}" icon="pencil-square">
                                 Editar perfil

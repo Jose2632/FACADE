@@ -2,6 +2,16 @@
 
 @section('titulo', $post->titulo)
 
+@section('descripcion', \Illuminate\Support\Str::limit($post->descripcion, 150))
+@section('og_title', $post->titulo)
+@section('og_image', asset('uploads/' . $post->imagen))
+@section('og_type', 'article')
+@section('canonical', route('posts.show', [$post->user->username, $post]))
+
+@push('meta')
+    <meta property="article:published_time" content="{{ $post->created_at->toIso8601String() }}">
+@endpush
+
 @section('contenido')
 <div class="mx-auto grid max-w-5xl gap-8 md:grid-cols-2">
     <div class="space-y-4">
@@ -16,6 +26,8 @@
                 <livewire:like-post :post="$post" />
                 <livewire:save-post :post="$post" />
             @endauth
+
+            <x-share-post :post="$post" />
         </div>
 
         <div class="space-y-2">
@@ -24,7 +36,7 @@
             </flux:link>
 
             <flux:text size="sm" class="block text-zinc-500">
-                {{ $post->created_at->diffForHumans() }}
+                {{ $post->created_at->diffForHumans() }} · {{ (int) $post->visitas }} {{ \Illuminate\Support\Str::plural('visita', (int) $post->visitas) }}
             </flux:text>
 
             <flux:text class="mt-4">{{ $post->descripcion }}</flux:text>

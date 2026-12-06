@@ -4,13 +4,20 @@
             @foreach ($posts as $post)
                 <a
                     href="{{ route('posts.show', ['post' => $post, 'user' => $post->user]) }}"
-                    class="group block overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-800"
+                    class="group relative block overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-800"
                 >
                     <img
                         class="aspect-square w-full object-cover transition duration-200 group-hover:opacity-90"
                         src="{{ asset('uploads/' . $post->imagen) }}"
                         alt="Imagen del Post {{ $post->titulo }}"
                     >
+
+                    @if (isset($post->likes_count))
+                        <span class="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-xs font-medium text-white">
+                            <flux:icon.heart variant="micro" class="size-3.5" />
+                            {{ $post->likes_count }}
+                        </span>
+                    @endif
                 </a>
             @endforeach
         </div>

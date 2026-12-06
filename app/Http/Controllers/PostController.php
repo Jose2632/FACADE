@@ -47,9 +47,11 @@ class PostController extends Controller
         return redirect()->route('post.index', $request->user()->username);
     }
 
-    public function show(User $user, Post $post)
+    public function show(Request $request, User $user, Post $post)
     {
         $post = $user->posts()->whereKey($post->getKey())->firstOrFail();
+
+        $this->registerVisit($request, $post);
 
         return view('posts.show', [
             'post' => $post,
@@ -108,5 +110,22 @@ class PostController extends Controller
         $post->delete();
 
         return redirect()->route('post.index', auth()->user()->username);
+    }
+
+    private function registerVisit(Request $request, Post $post): void
+    {
+        if ($request->user()?->is($post->user)) {
+            return;
+        }
+
+        $sessionKey = 'post_viewed_'.$post->getKey();
+
+        if ($request->session()->has($sessionKey)) {
+            return;
+        }
+
+        $post->increment('visitas');
+
+        $request->session()->put($sessionKey, true);
     }
 }
