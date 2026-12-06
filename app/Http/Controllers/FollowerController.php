@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Notifications\NewFollower;
 use Illuminate\Http\Request;
 
 class FollowerController extends Controller
@@ -13,7 +14,11 @@ class FollowerController extends Controller
             return back()->with('mensaje', 'No puedes seguirte a ti mismo');
         }
 
-        $user->followers()->syncWithoutDetaching([$request->user()->id]);
+        $result = $user->followers()->syncWithoutDetaching([$request->user()->id]);
+
+        if ($result['attached'] !== []) {
+            $user->notify(new NewFollower($request->user()));
+        }
 
         return back();
     }

@@ -27,9 +27,48 @@
             </a>
 
             <nav class="flex items-center gap-2">
+                <flux:button href="{{ route('explore') }}" variant="ghost" size="sm" icon="magnifying-glass">
+                    <span class="max-sm:hidden">Explorar</span>
+                </flux:button>
+
                 @auth
+                    @php
+                        $unreadNotifications = auth()->user()->unreadNotifications()->latest()->limit(5)->get();
+                        $unreadCount = auth()->user()->unreadNotifications()->count();
+                    @endphp
+
+                    <div class="relative">
+                        <flux:dropdown align="end">
+                            <flux:button square variant="ghost" icon="bell" aria-label="Notificaciones" />
+
+                            <flux:menu class="w-80">
+                                @forelse ($unreadNotifications as $notification)
+                                    <flux:menu.item href="{{ route('notifications.read', $notification->id) }}">
+                                        {{ $notification->data['message'] }}
+                                    </flux:menu.item>
+                                @empty
+                                    <div class="px-2 py-1.5 text-sm text-zinc-500">
+                                        Sin notificaciones nuevas
+                                    </div>
+                                @endforelse
+
+                                <flux:menu.separator />
+
+                                <flux:menu.item href="{{ route('notifications.index') }}" icon="inbox">
+                                    Ver todas
+                                </flux:menu.item>
+                            </flux:menu>
+                        </flux:dropdown>
+
+                        @if ($unreadCount > 0)
+                            <span class="pointer-events-none absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold text-white">
+                                {{ $unreadCount > 9 ? '9+' : $unreadCount }}
+                            </span>
+                        @endif
+                    </div>
+
                     <flux:button href="{{ route('posts.create') }}" icon="camera" variant="primary" size="sm">
-                        Crear
+                        <span class="max-sm:hidden">Crear</span>
                     </flux:button>
 
                     <flux:dropdown align="end">
@@ -40,6 +79,12 @@
                         <flux:menu>
                             <flux:menu.item href="{{ route('post.index', auth()->user()->username) }}" icon="user">
                                 Mi perfil
+                            </flux:menu.item>
+                            <flux:menu.item href="{{ route('saved.index') }}" icon="bookmark">
+                                Guardados
+                            </flux:menu.item>
+                            <flux:menu.item href="{{ route('notifications.index') }}" icon="bell">
+                                Notificaciones
                             </flux:menu.item>
                             <flux:menu.item href="{{ route('perfil.index') }}" icon="pencil-square">
                                 Editar perfil

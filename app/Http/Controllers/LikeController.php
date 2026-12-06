@@ -3,15 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Models\Post;
+use App\Notifications\NewLike;
 use Illuminate\Http\Request;
 
 class LikeController extends Controller
 {
     public function store(Request $request, Post $post)
     {
-        $post->likes()->firstOrCreate([
+        $like = $post->likes()->firstOrCreate([
             'user_id' => $request->user()->id,
         ]);
+
+        if ($like->wasRecentlyCreated && $post->user_id !== $request->user()->id) {
+            $post->user->notify(new NewLike($request->user(), $post));
+        }
 
         return back();
     }

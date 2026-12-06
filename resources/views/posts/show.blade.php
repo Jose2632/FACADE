@@ -11,9 +11,10 @@
             alt="Imagen del post {{ $post->titulo }}"
         >
 
-        <div class="flex items-center gap-4">
+        <div class="flex flex-wrap items-center gap-2">
             @auth
                 <livewire:like-post :post="$post" />
+                <livewire:save-post :post="$post" />
             @endauth
         </div>
 
@@ -31,13 +32,19 @@
 
         @auth
             @if ($post->user_id === auth()->user()->id)
-                <form action="{{ route('post.destroy', $post) }}" method="POST">
-                    @method('DELETE')
-                    @csrf
-                    <flux:button type="submit" variant="danger" icon="trash">
-                        Eliminar Post
+                <div class="flex flex-wrap gap-2">
+                    <flux:button href="{{ route('posts.edit', $post) }}" variant="ghost" icon="pencil-square">
+                        Editar Post
                     </flux:button>
-                </form>
+
+                    <form action="{{ route('post.destroy', $post) }}" method="POST">
+                        @method('DELETE')
+                        @csrf
+                        <flux:button type="submit" variant="danger" icon="trash">
+                            Eliminar Post
+                        </flux:button>
+                    </form>
+                </div>
             @endif
         @endauth
     </div>

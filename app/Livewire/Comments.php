@@ -4,20 +4,22 @@ namespace App\Livewire;
 
 use App\Models\Comentario;
 use App\Models\Post;
+use App\Notifications\NewComment;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 class Comments extends Component
 {
+    use WithPagination;
+
     public $post;
 
-    public $comentario;
-
-    public $comentarios;
+    public $comentario = '';
 
     public function mount(Post $post)
     {
         $this->post = $post;
-        $this->comentarios = $post->comentarios()->with('user')->latest()->get();
     }
 
     public function store()
@@ -28,21 +30,38 @@ class Comments extends Component
             'comentario' => ['required', 'string', 'max:255'],
         ]);
 
-        Comentario::create([
+        $comentario = Comentario::create([
             'user_id' => auth()->id(),
             'post_id' => $this->post->id,
             'comentario' => $this->comentario,
         ]);
 
-        session()->flash('mensaje', 'Tu comentario fue ingresado correctamente');
+        if ($this->post->user_id !== auth()->id()) {
+            $this->post->user->notify(new NewComment(auth()->user(), $this->post, $comentario->comentario));
+        }
 
         $this->comentario = '';
 
-        $this->comentarios = $this->post->comentarios()->with('user')->latest()->get();
+        $this->resetPage();
+
+        session()->flash('mensaje', 'Tu comentario fue ingresado correctamente');
+    }
+
+    public function delete(int $comentarioId)
+    {
+        $comentario = $this->post->comentarios()->findOrFail($comentarioId);
+
+        Gate::authorize('delete', $comentario);
+
+        $comentario->delete();
+
+        $this->resetPage();
     }
 
     public function render()
     {
-        return view('livewire.comments');
+        return view('livewire.comments', [
+            'comentarios' => $this->post->comentarios()->with('user')->latest()->paginate(10),
+        ]);
     }
 }

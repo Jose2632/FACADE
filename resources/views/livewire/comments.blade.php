@@ -27,17 +27,39 @@
         @if ($comentarios->count())
             @foreach ($comentarios as $comentario)
                 <div class="border-b border-zinc-200 p-4 last:border-0 dark:border-zinc-700" wire:key="comentario-{{ $comentario->id }}">
-                    <flux:link href="{{ route('post.index', $comentario->user) }}" class="font-semibold">
-                        {{ $comentario->user->username }}
-                    </flux:link>
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <flux:link href="{{ route('post.index', $comentario->user) }}" class="font-semibold">
+                                {{ $comentario->user->username }}
+                            </flux:link>
 
-                    <flux:text class="mt-1">{{ $comentario->comentario }}</flux:text>
+                            <flux:text class="mt-1">{{ $comentario->comentario }}</flux:text>
 
-                    <flux:text size="sm" class="text-zinc-500">
-                        {{ $comentario->created_at->diffForHumans() }}
-                    </flux:text>
+                            <flux:text size="sm" class="text-zinc-500">
+                                {{ $comentario->created_at->diffForHumans() }}
+                            </flux:text>
+                        </div>
+
+                        @can('delete', $comentario)
+                            <flux:button
+                                wire:click="delete({{ $comentario->id }})"
+                                wire:confirm="¿Eliminar este comentario?"
+                                variant="ghost"
+                                size="sm"
+                                icon="trash"
+                                square
+                                aria-label="Eliminar comentario"
+                            />
+                        @endcan
+                    </div>
                 </div>
             @endforeach
+
+            @if ($comentarios->hasPages())
+                <div class="p-4">
+                    <flux:pagination :paginator="$comentarios" />
+                </div>
+            @endif
         @else
             <flux:text class="p-10 text-center">No Hay Comentarios Aún</flux:text>
         @endif

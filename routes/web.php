@@ -1,15 +1,19 @@
 <?php
 
 use App\Http\Controllers\ComentarioController;
+use App\Http\Controllers\ExploreController;
 use App\Http\Controllers\FollowerController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ImagenController;
 use App\Http\Controllers\LikeController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\LogoutController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\RegisterController;
+use App\Http\Controllers\SavedPostController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -20,6 +24,9 @@ contiene el grupo de middleware "web".
 
 // Pagina Principal
 Route::get('/', HomeController::class)->name('home');
+
+// Explorar
+Route::get('/explorar', ExploreController::class)->name('explore');
 
 // Registro de Usuarios
 Route::get('/register', [RegisterController::class, 'index'])->name('register');
@@ -38,7 +45,17 @@ Route::middleware('auth')->group(function () {
     // Rutas para los Post del Usuario
     Route::get('/posts/create', [PostController::class, 'create'])->name('posts.create');
     Route::post('/posts', [PostController::class, 'store'])->name('post.store');
+    Route::get('/posts/{post}/edit', [PostController::class, 'edit'])->name('posts.edit');
+    Route::put('/posts/{post}', [PostController::class, 'update'])->name('posts.update');
     Route::delete('/posts/{post}', [PostController::class, 'destroy'])->name('post.destroy');
+
+    // Publicaciones guardadas
+    Route::get('/guardados', SavedPostController::class)->name('saved.index');
+
+    // Notificaciones
+    Route::get('/notificaciones', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notificaciones/leer-todas', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::get('/notificaciones/{notification}', [NotificationController::class, 'read'])->name('notifications.read');
 
     // Rutas para seccion de Seguidores
     Route::post('/{user:username}/follow', [FollowerController::class, 'store'])->name('users.follow');
@@ -57,6 +74,8 @@ Route::middleware('auth')->group(function () {
         ->name('imagenes.store');
 });
 
-// Rutas publicas del perfil y sus posts
+// Rutas publicas del perfil, sus listas y sus posts
+Route::get('/{user:username}/seguidores', [UserController::class, 'followers'])->name('users.followers');
+Route::get('/{user:username}/siguiendo', [UserController::class, 'following'])->name('users.following');
 Route::get('/{user:username}', [PostController::class, 'index'])->name('post.index');
 Route::get('/{user:username}/posts/{post}', [PostController::class, 'show'])->name('posts.show');

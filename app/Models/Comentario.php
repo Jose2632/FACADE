@@ -14,9 +14,13 @@ class Comentario extends Model
         'post_id',
         'comentario'];
 
-         public function user() 
-       {
+    public function user()
+    {
         return $this->belongsTo(User::class);
     }
 
+    public function post()
+    {
+        return $this->belongsTo(Post::class);
+    }
 }

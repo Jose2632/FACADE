@@ -57,6 +57,44 @@ class PostController extends Controller
         ]);
     }
 
+    public function edit(Post $post)
+    {
+        $this->authorize('update', $post);
+
+        return view('posts.edit', [
+            'post' => $post,
+        ]);
+    }
+
+    public function update(Request $request, Post $post)
+    {
+        $this->authorize('update', $post);
+
+        $validated = $request->validate([
+            'titulo' => ['required', 'max:255'],
+            'descripcion' => ['required'],
+            'imagen' => ['nullable', 'string', 'regex:/^[0-9a-fA-F-]{36}\.(jpg|jpeg|png|gif|webp)$/'],
+        ]);
+
+        $imagenAnterior = $post->imagen;
+
+        $post->update([
+            'titulo' => $validated['titulo'],
+            'descripcion' => $validated['descripcion'],
+            'imagen' => $validated['imagen'] ?? $imagenAnterior,
+        ]);
+
+        if (! empty($validated['imagen']) && $validated['imagen'] !== $imagenAnterior) {
+            $imagenAnteriorPath = public_path('uploads/'.$imagenAnterior);
+
+            if (File::exists($imagenAnteriorPath)) {
+                File::delete($imagenAnteriorPath);
+            }
+        }
+
+        return redirect()->route('posts.show', [$post->user->username, $post]);
+    }
+
     public function destroy(Post $post)
     {
         $this->authorize('delete', $post);

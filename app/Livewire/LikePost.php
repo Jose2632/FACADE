@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Notifications\NewLike;
 use Livewire\Component;
 
 class LikePost extends Component
@@ -16,6 +17,7 @@ class LikePost extends Component
     {
         abort_if(auth()->guest(), 403);
 
+        $this->post = $post;
         $this->isLiked = $post->checkLike(auth()->user());
         $this->likes = $post->likes()->count();
     }
@@ -27,7 +29,11 @@ class LikePost extends Component
         if ($this->post->checkLike(auth()->user())) {
             $this->post->likes()->where('user_id', auth()->id())->delete();
         } else {
-            $this->post->likes()->firstOrCreate(['user_id' => auth()->id()]);
+            $like = $this->post->likes()->firstOrCreate(['user_id' => auth()->id()]);
+
+            if ($like->wasRecentlyCreated && $this->post->user_id !== auth()->id()) {
+                $this->post->user->notify(new NewLike(auth()->user(), $this->post));
+            }
         }
 
         $this->isLiked = $this->post->checkLike(auth()->user());
