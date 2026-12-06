@@ -9,7 +9,7 @@ class UserController extends Controller
 {
     public function followers(User $user)
     {
-        $users = $user->followers()->paginate(20);
+        $users = $user->followers()->visible()->paginate(20);
 
         return view('users.index', [
             'user' => $user,
@@ -21,7 +21,7 @@ class UserController extends Controller
 
     public function following(User $user)
     {
-        $users = $user->following()->paginate(20);
+        $users = $user->following()->visible()->paginate(20);
 
         return view('users.index', [
             'user' => $user,
@@ -36,6 +36,7 @@ class UserController extends Controller
         $query = trim((string) $request->query('q', ''));
 
         $users = User::query()
+            ->visible()
             ->when($query !== '', function ($builder) use ($query) {
                 $builder->where(function ($builder) use ($query) {
                     $builder->where('username', 'like', "%{$query}%")

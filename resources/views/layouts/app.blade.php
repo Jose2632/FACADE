@@ -148,6 +148,14 @@
                                 Cuenta y seguridad
                             </flux:menu.item>
 
+                            @if (auth()->user()->isAdmin())
+                                <flux:menu.separator />
+
+                                <flux:menu.item href="{{ route('admin.dashboard') }}" icon="shield-exclamation">
+                                    Administración
+                                </flux:menu.item>
+                            @endif
+
                             <flux:menu.separator />
 
                             <form method="POST" action="{{ route('logout') }}">

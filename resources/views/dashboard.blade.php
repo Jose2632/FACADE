@@ -29,6 +29,8 @@
                     />
                 @endif
             @endauth
+
+            <x-report-button type="user" :model="$user" />
         </div>
 
         <div class="flex flex-wrap items-center justify-center gap-3">

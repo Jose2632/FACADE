@@ -25,6 +25,17 @@ class LoginController extends Controller
             return back()->with('mensaje', 'Credenciales Incorrectas')->withInput($request->only('email'));
         }
 
+        if (auth()->user()->isSuspended()) {
+            auth()->logout();
+
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return back()
+                ->with('error', 'Tu cuenta está suspendida. Contacta al equipo de soporte si crees que es un error.')
+                ->withInput($request->only('email'));
+        }
+
         $request->session()->regenerate();
 
         return redirect()->intended(route('post.index', auth()->user()->username));

@@ -34,6 +34,7 @@
             @endauth
 
             <x-share-post :post="$post" />
+            <x-report-button type="post" :model="$post" />
         </div>
 
         <div class="space-y-2">

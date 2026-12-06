@@ -1,6 +1,10 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\ReportController as AdminReportController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Admin\VerificationController as AdminVerificationController;
 use App\Http\Controllers\ComentarioController;
 use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\ExploreController;
@@ -15,6 +19,7 @@ use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\RegisterController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SavedPostController;
 use App\Http\Controllers\TrendingController;
 use App\Http\Controllers\UserController;
@@ -109,7 +114,31 @@ Route::middleware('auth')->group(function () {
         Route::post('/imagenes', [ImagenController::class, 'store'])
             ->middleware('throttle:uploads')
             ->name('imagenes.store');
+
+        // Reportes de contenido
+        Route::post('/reportes', [ReportController::class, 'store'])
+            ->middleware('throttle:reports')
+            ->name('reports.store');
     });
+});
+
+// Panel de administración
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', AdminDashboardController::class)->name('dashboard');
+
+    Route::get('/reportes', [AdminReportController::class, 'index'])->name('reports.index');
+    Route::get('/reportes/{report}', [AdminReportController::class, 'show'])->name('reports.show');
+    Route::post('/reportes/{report}/descartar', [AdminReportController::class, 'dismiss'])->name('reports.dismiss');
+    Route::post('/reportes/{report}/eliminar', [AdminReportController::class, 'destroyContent'])->name('reports.destroy-content');
+    Route::post('/reportes/{report}/suspender', [AdminReportController::class, 'suspendAuthor'])->name('reports.suspend-author');
+
+    Route::get('/usuarios', [AdminUserController::class, 'index'])->name('users.index');
+    Route::post('/usuarios/{user}/suspender', [AdminUserController::class, 'suspend'])->name('users.suspend');
+    Route::post('/usuarios/{user}/reactivar', [AdminUserController::class, 'unsuspend'])->name('users.unsuspend');
+
+    Route::get('/verificaciones', [AdminVerificationController::class, 'index'])->name('verifications.index');
+    Route::post('/verificaciones/{user}/verificar', [AdminVerificationController::class, 'verify'])->name('verifications.verify');
+    Route::post('/verificaciones/{user}/reenviar', [AdminVerificationController::class, 'resend'])->name('verifications.resend');
 });
 
 // Rutas publicas del perfil, sus listas y sus posts

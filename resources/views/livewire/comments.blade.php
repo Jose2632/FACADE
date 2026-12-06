@@ -56,6 +56,8 @@
                             </flux:text>
                         </div>
 
+                        <x-report-button type="comment" :model="$comentario" />
+
                         @can('delete', $comentario)
                             <flux:button
                                 wire:click="delete({{ $comentario->id }})"

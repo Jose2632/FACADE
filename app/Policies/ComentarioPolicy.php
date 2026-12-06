@@ -13,6 +13,7 @@ class ComentarioPolicy
     public function delete(User $user, Comentario $comentario): bool
     {
         return $user->id === $comentario->user_id
-            || $user->id === $comentario->post->user_id;
+            || $user->id === $comentario->post->user_id
+            || $user->isAdmin();
     }
 }

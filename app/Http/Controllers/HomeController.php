@@ -19,7 +19,7 @@ class HomeController extends Controller
 
         $ids = auth()->user()->following()->pluck('users.id')->toArray();
 
-        $posts = Post::with('user')->whereIn('user_id', $ids)->latest()->paginate(20);
+        $posts = Post::with('user')->fromVisibleUsers()->whereIn('user_id', $ids)->latest()->paginate(20);
 
         return view('home', [
             'posts' => $posts,
