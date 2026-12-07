@@ -38,7 +38,7 @@
     @fluxAppearance
 </head>
 
-<body class="flex min-h-screen flex-col bg-zinc-50 dark:bg-zinc-900">
+<body class="flex min-h-screen flex-col bg-zinc-50 dark:bg-zinc-900 {{ auth()->check() ? 'pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0' : '' }}">
     <header class="sticky top-0 z-40 border-b border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-800">
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
             <a href="{{ route('home') }}" class="shrink-0">
@@ -51,8 +51,8 @@
                 </picture>
             </a>
 
-            <nav class="flex items-center gap-2">
-                <div class="hidden w-56 md:block">
+            <nav class="flex items-center gap-1 sm:gap-2">
+                <form action="{{ route('users.search') }}" method="GET" class="hidden w-56 md:block">
                     <flux:input
                         name="q"
                         :value="request('q')"
@@ -60,25 +60,15 @@
                         placeholder="Buscar usuarios"
                         size="sm"
                     />
-                </div>
+                </form>
 
-                <flux:button href="{{ route('explore') }}" variant="ghost" size="sm" icon="globe-alt">
-                    <span class="max-lg:hidden">Explorar</span>
+                <flux:button href="{{ route('explore') }}" variant="ghost" size="sm" icon="globe-alt" class="max-lg:hidden">
+                    Explorar
                 </flux:button>
 
-                <flux:button href="{{ route('trending') }}" variant="ghost" size="sm" icon="fire">
-                    <span class="max-lg:hidden">Tendencias</span>
+                <flux:button href="{{ route('trending') }}" variant="ghost" size="sm" icon="fire" class="max-lg:hidden">
+                    Tendencias
                 </flux:button>
-
-                <flux:button
-                    href="{{ route('users.search') }}"
-                    variant="ghost"
-                    size="sm"
-                    icon="magnifying-glass"
-                    square
-                    class="md:hidden"
-                    aria-label="Buscar usuarios"
-                />
 
                 @auth
                     @php
@@ -116,12 +106,14 @@
                         @endif
                     </div>
 
-                    <flux:button href="{{ route('posts.create') }}" icon="camera" variant="primary" size="sm">
-                        <span class="max-sm:hidden">Crear</span>
+                    <flux:button href="{{ route('posts.create') }}" icon="camera" variant="primary" size="sm" class="max-lg:hidden">
+                        Crear
                     </flux:button>
 
                     <flux:dropdown align="end">
                         <flux:profile circle
+                            :chevron="false"
+                            class="[&>span]:hidden md:[&>span]:inline"
                             :avatar="auth()->user()->imagen ? asset('perfiles/' . auth()->user()->imagen) : null"
                             :name="auth()->user()->username" />
 
@@ -214,6 +206,43 @@
         <flux:text size="sm">Facade - Todos los derechos reservados {{ now()->year }}</flux:text>
         <flux:text size="sm" class="text-zinc-400">José Martínez</flux:text>
     </footer>
+
+    @auth
+        @php
+            $navUser = request()->route('user');
+            $perfilActivo = $navUser instanceof \App\Models\User && $navUser->is(auth()->user());
+
+            $bottomNav = [
+                ['href' => route('home'), 'icon' => 'home', 'label' => 'Inicio', 'active' => request()->routeIs('home')],
+                ['href' => route('explore'), 'icon' => 'globe-alt', 'label' => 'Explorar', 'active' => request()->routeIs('explore')],
+                ['href' => route('posts.create'), 'icon' => 'plus-circle', 'label' => 'Crear', 'active' => request()->routeIs('posts.create')],
+                ['href' => route('users.search'), 'icon' => 'magnifying-glass', 'label' => 'Buscar', 'active' => request()->routeIs('users.search')],
+                ['href' => route('post.index', auth()->user()->username), 'icon' => 'user', 'label' => 'Perfil', 'active' => $perfilActivo || request()->routeIs('perfil.index')],
+            ];
+        @endphp
+
+        <nav
+            class="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-zinc-700 dark:bg-zinc-900/95 lg:hidden"
+            aria-label="Navegación principal"
+        >
+            <div class="mx-auto grid max-w-md grid-cols-5">
+                @foreach ($bottomNav as $item)
+                    <a
+                        href="{{ $item['href'] }}"
+                        @if ($item['active']) aria-current="page" @endif
+                        @class([
+                            'flex flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium transition-colors',
+                            'text-zinc-900 dark:text-white' => $item['active'],
+                            'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white' => ! $item['active'],
+                        ])
+                    >
+                        <flux:icon :name="$item['icon']" :variant="$item['active'] ? 'solid' : 'outline'" class="size-6" />
+                        <span>{{ $item['label'] }}</span>
+                    </a>
+                @endforeach
+            </div>
+        </nav>
+    @endauth
 
     @livewireScripts
     @fluxScripts
